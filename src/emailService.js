@@ -1,0 +1,147 @@
+const nodemailer = require('nodemailer');
+
+// Configure in .env:
+//   SMTP_USER=kisnnerobando50@gmail.com
+//   SMTP_PASS=your_gmail_app_password   (Google → Account → Security → App passwords)
+//   SMTP_FROM="PRELO 🍔 <kisnnerobando50@gmail.com>"
+
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  },
+});
+
+function welcomeHTML({ name, email }) {
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Bienvenido a PRELO</title>
+</head>
+<body style="margin:0;padding:0;background:#09090F;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#09090F;padding:32px 16px;">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#111118;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,0.07);">
+
+        <!-- ── Header ── -->
+        <tr>
+          <td style="background:linear-gradient(150deg,#0F0F1E 0%,#13132B 100%);padding:48px 40px 36px;text-align:center;border-bottom:1px solid rgba(245,158,11,0.15);">
+            <table cellpadding="0" cellspacing="0" style="margin:0 auto 20px;">
+              <tr>
+                <td style="background:#F59E0B;border-radius:18px;width:56px;height:56px;text-align:center;vertical-align:middle;">
+                  <span style="font-size:26px;line-height:56px;">🍔</span>
+                </td>
+              </tr>
+            </table>
+            <div style="font-size:32px;font-weight:900;color:#F59E0B;letter-spacing:-1px;line-height:1;">PRELO</div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.35);letter-spacing:3px;text-transform:uppercase;margin-top:8px;">Campus UAM · Sin filas</div>
+          </td>
+        </tr>
+
+        <!-- ── Hero message ── -->
+        <tr>
+          <td style="padding:44px 40px 28px;text-align:center;">
+            <div style="font-size:28px;font-weight:900;color:#FFFFFF;line-height:1.2;margin-bottom:14px;">
+              ¡Bienvenido,&nbsp;${escapeHTML(name)}!
+            </div>
+            <div style="font-size:15px;color:rgba(255,255,255,0.55);line-height:1.7;">
+              Tu cuenta estudiantil está activa. Ya puedes explorar los comercios del campus&nbsp;UAM y hacer pedidos sin esperar en fila.
+            </div>
+          </td>
+        </tr>
+
+        <!-- ── Divider ── -->
+        <tr>
+          <td style="padding:0 40px;">
+            <div style="height:1px;background:linear-gradient(90deg,transparent,rgba(245,158,11,0.35),transparent);"></div>
+          </td>
+        </tr>
+
+        <!-- ── Features ── -->
+        <tr>
+          <td style="padding:28px 40px 8px;">
+            <div style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.3);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:20px;">Lo que puedes hacer</div>
+
+            ${featureRow('⚡', '#F59E0B', 'rgba(245,158,11,0.12)', 'Pedidos express', 'Ordena desde la app y recoge cuando esté listo. Sin cola, sin esperas.')}
+            ${featureRow('🏪', '#10B981', 'rgba(16,185,129,0.12)', '6 comercios en campus', 'Subway, Starbucks, Green Bowl, Pizza Studio, Tacos El Inge y The Campus Grill.')}
+            ${featureRow('🎫', '#6366F1', 'rgba(99,102,241,0.12)', 'Cupones y descuentos', 'Accede a promociones semanales directamente desde la sección de cupones.')}
+            ${featureRow('⭐', '#F59E0B', 'rgba(245,158,11,0.12)', 'PRELO Plus disponible', 'Activa tu membresía Plus para cola prioritaria, soporte express y acceso anticipado al menú.')}
+          </td>
+        </tr>
+
+        <!-- ── Divider ── -->
+        <tr>
+          <td style="padding:28px 40px 0;">
+            <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
+          </td>
+        </tr>
+
+        <!-- ── Email info ── -->
+        <tr>
+          <td style="padding:24px 40px;text-align:center;">
+            <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.18);border-radius:16px;padding:18px 24px;">
+              <div style="font-size:11px;font-weight:700;color:rgba(245,158,11,0.6);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;">Tu cuenta</div>
+              <div style="font-size:15px;font-weight:800;color:#F59E0B;">${escapeHTML(email)}</div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- ── Footer ── -->
+        <tr>
+          <td style="background:#0C0C16;border-top:1px solid rgba(255,255,255,0.05);padding:28px 40px;text-align:center;">
+            <div style="font-size:11px;color:rgba(255,255,255,0.2);line-height:2;">
+              PRELO · Universidad Americana (UAM) · Managua, Nicaragua<br>
+              Este correo fue generado al crear tu cuenta. No necesitas responderlo.<br>
+              © 2026 PRELO. Todos los derechos reservados.
+            </div>
+          </td>
+        </tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
+function featureRow(emoji, iconColor, bgColor, title, text) {
+  return `
+    <table cellpadding="0" cellspacing="0" style="width:100%;margin-bottom:14px;">
+      <tr>
+        <td style="width:44px;vertical-align:top;padding-right:14px;">
+          <div style="width:44px;height:44px;border-radius:14px;background:${bgColor};text-align:center;line-height:44px;font-size:20px;">${emoji}</div>
+        </td>
+        <td style="vertical-align:middle;">
+          <div style="font-size:14px;font-weight:800;color:#FFFFFF;margin-bottom:3px;">${title}</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.45);line-height:1.5;">${text}</div>
+        </td>
+      </tr>
+    </table>`;
+}
+
+function escapeHTML(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function sendWelcomeEmail({ name, email }) {
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    console.warn('[Email] SMTP_USER/SMTP_PASS no configurados — email omitido');
+    return;
+  }
+  try {
+    await transporter.sendMail({
+      from: process.env.SMTP_FROM || `PRELO 🍔 <${process.env.SMTP_USER}>`,
+      to:   email,
+      subject: `¡Bienvenido a PRELO, ${name}!`,
+      html: welcomeHTML({ name, email }),
+    });
+    console.log(`[Email] Bienvenida enviada → ${email}`);
+  } catch (err) {
+    console.error('[Email] Error al enviar:', err.message);
+  }
+}
+
+module.exports = { sendWelcomeEmail };

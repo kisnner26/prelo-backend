@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRELO Admin</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- ── Login ── -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="badge">🍔</div>
+      <h1>PRELO</h1>
+      <p>Panel de Administración</p>
+    </div>
+    <div class="error-msg" id="login-error"></div>
+    <form id="login-form">
+      <div class="form-group">
+        <label>Email</label>
+        <input id="email" type="email" placeholder="admin@prelo.app" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input id="password" type="password" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn-primary">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<!-- ── App Shell ── -->
+<div id="app">
+  <div class="shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="brand">🍔 PRELO</div>
+        <div class="sub">Admin Panel</div>
+      </div>
+      <nav class="nav">
+        <button class="nav-item" data-page="dashboard"><span class="icon">📊</span> Dashboard</button>
+        <button class="nav-item" data-page="users"><span class="icon">👥</span> Usuarios</button>
+        <button class="nav-item" data-page="commerces"><span class="icon">🏪</span> Comercios</button>
+        <button class="nav-item" data-page="orders"><span class="icon">🧾</span> Pedidos</button>
+        <button class="nav-item" data-page="coupons"><span class="icon">🎫</span> Cupones</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="nav-item" id="btn-logout"><span class="icon">🚪</span> Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <div class="topbar">
+        <h2>Dashboard</h2>
+        <div class="topbar-right">
+          <span class="admin-badge">⚡ Admin: <span id="admin-name">—</span></span>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- Dashboard -->
+        <div class="page active" id="page-dashboard">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Estudiantes</div>
+              <div class="stat-value" id="stat-students">—</div>
+              <div class="stat-sub">usuarios registrados</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Pedidos hoy</div>
+              <div class="stat-value amber" id="stat-today">—</div>
+              <div class="stat-sub">desde las 00:00</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total pedidos</div>
+              <div class="stat-value" id="stat-orders">—</div>
+              <div class="stat-sub">histórico</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Ingresos totales</div>
+              <div class="stat-value amber" id="stat-revenue">—</div>
+              <div class="stat-sub">pedidos completados</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Comercios abiertos</div>
+              <div class="stat-value" id="stat-open">—</div>
+              <div class="stat-sub">en este momento</div>
+            </div>
+          </div>
+
+          <div class="section-header">
+            <h3>Pedidos recientes</h3>
+          </div>
+          <div class="table-wrap">
+            <table id="dash-orders-table">
+              <thead><tr><th>ID</th><th>Cliente</th><th>Comercio</th><th>Estado</th><th>Total</th><th>Fecha</th></tr></thead>
+              <tbody><tr class="empty-row"><td colspan="6">Cargando…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Users -->
+        <div class="page" id="page-users">
+          <div class="loading"><div class="spinner"></div><br>Cargando…</div>
+        </div>
+
+        <!-- Commerces -->
+        <div class="page" id="page-commerces">
+          <div class="loading"><div class="spinner"></div><br>Cargando…</div>
+        </div>
+
+        <!-- Orders -->
+        <div class="page" id="page-orders">
+          <div class="loading"><div class="spinner"></div><br>Cargando…</div>
+        </div>
+
+        <!-- Coupons -->
+        <div class="page" id="page-coupons">
+          <div class="loading"><div class="spinner"></div><br>Cargando…</div>
+        </div>
+
+      </div><!-- /content -->
+    </main>
+
+  </div><!-- /shell -->
+</div><!-- /app -->
+
+<div id="toast"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
