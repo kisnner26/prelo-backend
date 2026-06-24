@@ -74,15 +74,24 @@ async function seed() {
   }
   console.log(`✅ ${vendors.length} cuentas de comercio insertadas (password: 123456)`);
 
-  // ── Demo student ───────────────────────────────────────────────────────────
+  // ── Students ───────────────────────────────────────────────────────────────
   const studentHash = await bcrypt.hash('123456', 10);
-  await pool.query(
-    `INSERT INTO users (name, email, password_hash, role, photo_url)
-     VALUES ('Hoowerts Gross','usuario',$1,'student','https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&q=80')
-     ON CONFLICT (email) DO UPDATE SET password_hash=EXCLUDED.password_hash`,
-    [studentHash]
-  );
-  console.log(`✅ Estudiante demo: usuario / 123456`);
+  const students = [
+    { name: 'Hoowerts Gross',  email: 'usuario',                   photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&q=80' },
+    { name: 'Alondra Soza',    email: 'alonssoza@uamv.edu.ni',     photo: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&q=80' },
+    { name: 'Norman Martínez', email: 'kisglasses8@gmail.com',     photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=80' },
+    { name: 'Carlos Rugama',   email: 'carlosrugama@uamv.edu.ni',  photo: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=300&q=80' },
+    { name: 'María López',     email: 'marialopez@uamv.edu.ni',    photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=300&q=80' },
+  ];
+  for (const s of students) {
+    await pool.query(
+      `INSERT INTO users (name, email, password_hash, role, photo_url)
+       VALUES ($1,$2,$3,'student',$4)
+       ON CONFLICT (email) DO UPDATE SET name=EXCLUDED.name, password_hash=EXCLUDED.password_hash`,
+      [s.name, s.email, studentHash, s.photo]
+    );
+  }
+  console.log(`✅ ${students.length} estudiantes seeded (password: 123456)`);
 
   // ── Menu items ─────────────────────────────────────────────────────────────
   const items = [

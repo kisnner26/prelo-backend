@@ -100,6 +100,79 @@ router.get('/coupons', requireAuth, requireAdmin, async (_req, res, next) => {
   } catch (err) { next(err); }
 });
 
+// ─── Create student user ─────────────────────────────────────────────────────
+router.post('/users', requireAuth, requireAdmin, async (req, res, next) => {
+  try {
+    const { name, email, password, cedula } = req.body;
+    if (!name || !email || !password) {
+      return res.status(400).json({ error: 'Nombre, correo y contraseña son requeridos' });
+    }
+    const clean = email.trim().toLowerCase();
+    const { rows: existing } = await pool.query('SELECT id FROM users WHERE email = $1', [clean]);
+    if (existing.length) return res.status(409).json({ error: 'Este correo ya está registrado' });
+
+    const hash = await bcrypt.hash(password.trim(), 10);
+    const { rows } = await pool.query(
+      `INSERT INTO users (name, email, password_hash, role, cedula_number)
+       VALUES ($1, $2, $3, 'student', $4)
+       RETURNING id, name, email, role, created_at`,
+      [name.trim(), clean, hash, cedula?.trim() || null]
+    );
+    res.status(201).json(rows[0]);
+  } catch (err) { next(err); }
+});
+
+// ─── Create commerce + vendor account ────────────────────────────────────────
+router.post('/commerces', requireAuth, requireAdmin, async (req, res, next) => {
+  const client = await pool.connect();
+  try {
+    const {
+      name, category, description, accentColor,
+      vendorName, vendorEmail, vendorPassword,
+    } = req.body;
+
+    if (!name || !vendorEmail || !vendorPassword || !vendorName) {
+      return res.status(400).json({ error: 'Nombre del comercio y datos del encargado son requeridos' });
+    }
+
+    const cleanEmail = vendorEmail.trim().toLowerCase();
+    const { rows: existing } = await pool.query('SELECT id FROM users WHERE email = $1', [cleanEmail]);
+    if (existing.length) return res.status(409).json({ error: 'El correo del encargado ya está en uso' });
+
+    // Auto-generate next commerce ID (c7, c8, …)
+    const { rows: ids } = await pool.query(
+      `SELECT id FROM commerces WHERE id ~ '^c[0-9]+$' ORDER BY CAST(substring(id,2) AS INT) DESC LIMIT 1`
+    );
+    const nextNum = ids.length ? parseInt(ids[0].id.slice(1)) + 1 : 1;
+    const commerceId = `c${nextNum}`;
+
+    await client.query('BEGIN');
+
+    const { rows: [commerce] } = await client.query(
+      `INSERT INTO commerces (id, name, category, description, accent_color, is_open)
+       VALUES ($1, $2, $3, $4, $5, false)
+       RETURNING *`,
+      [commerceId, name.trim(), category?.trim() || 'General', description?.trim() || '', accentColor || '#357991']
+    );
+
+    const hash = await bcrypt.hash(vendorPassword.trim(), 10);
+    const { rows: [vendor] } = await client.query(
+      `INSERT INTO users (name, email, password_hash, role, vendor_commerce_id)
+       VALUES ($1, $2, $3, 'vendor', $4)
+       RETURNING id, name, email, role, vendor_commerce_id`,
+      [vendorName.trim(), cleanEmail, hash, commerceId]
+    );
+
+    await client.query('COMMIT');
+    res.status(201).json({ commerce, vendor });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    next(err);
+  } finally {
+    client.release();
+  }
+});
+
 // ─── Create admin user ────────────────────────────────────────────────────────
 router.post('/create-admin', async (req, res, next) => {
   try {

@@ -29,5 +29,7 @@ export const api = {
   orders:         ()                 => request('/admin/orders'),
   commerces:      ()                 => request('/admin/commerces'),
   coupons:        ()                 => request('/admin/coupons'),
+  createUser:     (data)             => request('/admin/users',     { method: 'POST', body: JSON.stringify(data) }),
+  createCommerce: (data)             => request('/admin/commerces', { method: 'POST', body: JSON.stringify(data) }),
   getToken, setToken, clearToken,
 };

@@ -1,64 +1,132 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PRELO Admin</title>
+  <title>PRELO — Panel de Administración</title>
   <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
 
-<!-- ── Login ── -->
+<!-- ─── SVG Icon Sprite ─────────────────────────────────────────────────────── -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ic-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+    <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+  </symbol>
+  <symbol id="ic-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+  </symbol>
+  <symbol id="ic-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 9l1-5h16l1 5"/><path d="M21 9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9"/>
+    <path d="M9 9v11"/><path d="M15 9v11"/>
+    <path d="M3 9h18"/>
+  </symbol>
+  <symbol id="ic-orders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+    <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>
+    <line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/>
+  </symbol>
+  <symbol id="ic-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+    <line x1="7" y1="7" x2="7.01" y2="7"/>
+  </symbol>
+  <symbol id="ic-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+    <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+  </symbol>
+  <symbol id="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="5"/>
+    <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+    <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+  </symbol>
+  <symbol id="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+  </symbol>
+</svg>
+
+<!-- ─── Login ──────────────────────────────────────────────────────────────── -->
 <div id="login-screen">
   <div class="login-card">
     <div class="login-logo">
-      <div class="badge">🍔</div>
-      <h1>PRELO</h1>
-      <p>Panel de Administración</p>
+      <div class="wordmark">PRE<span>LO</span></div>
+      <div class="sub">Panel de Administración</div>
     </div>
     <div class="error-msg" id="login-error"></div>
     <form id="login-form">
-      <div class="form-group">
-        <label>Email</label>
-        <input id="email" type="email" placeholder="admin@prelo.app" required autocomplete="email">
-      </div>
-      <div class="form-group">
-        <label>Contraseña</label>
-        <input id="password" type="password" placeholder="••••••••" required autocomplete="current-password">
-      </div>
-      <button type="submit" class="btn-primary">Entrar</button>
+      <label class="form-label" for="email">Correo electrónico</label>
+      <input id="email" class="form-input" type="email" placeholder="admin@prelo.app" required autocomplete="email">
+      <label class="form-label" for="password">Contraseña</label>
+      <input id="password" class="form-input" type="password" placeholder="••••••••" required autocomplete="current-password">
+      <button type="submit" class="btn-primary">Iniciar sesión</button>
     </form>
   </div>
 </div>
 
-<!-- ── App Shell ── -->
+<!-- ─── App Shell ──────────────────────────────────────────────────────────── -->
 <div id="app">
   <div class="shell">
 
     <!-- Sidebar -->
     <aside class="sidebar">
-      <div class="sidebar-logo">
-        <div class="brand">🍔 PRELO</div>
-        <div class="sub">Admin Panel</div>
+      <div class="sidebar-header">
+        <div class="sidebar-wordmark">PRE<span>LO</span></div>
+        <div class="sidebar-sub">Administración</div>
       </div>
+
       <nav class="nav">
-        <button class="nav-item" data-page="dashboard"><span class="icon">📊</span> Dashboard</button>
-        <button class="nav-item" data-page="users"><span class="icon">👥</span> Usuarios</button>
-        <button class="nav-item" data-page="commerces"><span class="icon">🏪</span> Comercios</button>
-        <button class="nav-item" data-page="orders"><span class="icon">🧾</span> Pedidos</button>
-        <button class="nav-item" data-page="coupons"><span class="icon">🎫</span> Cupones</button>
+        <div class="nav-section-label">General</div>
+        <button class="nav-item" data-page="dashboard">
+          <span class="nav-icon"><svg><use href="#ic-grid"/></svg></span>
+          Dashboard
+        </button>
+        <button class="nav-item" data-page="users">
+          <span class="nav-icon"><svg><use href="#ic-users"/></svg></span>
+          Usuarios
+        </button>
+
+        <div class="nav-section-label">Operaciones</div>
+        <button class="nav-item" data-page="commerces">
+          <span class="nav-icon"><svg><use href="#ic-store"/></svg></span>
+          Comercios
+        </button>
+        <button class="nav-item" data-page="orders">
+          <span class="nav-icon"><svg><use href="#ic-orders"/></svg></span>
+          Pedidos
+        </button>
+        <button class="nav-item" data-page="coupons">
+          <span class="nav-icon"><svg><use href="#ic-tag"/></svg></span>
+          Cupones
+        </button>
       </nav>
+
       <div class="sidebar-footer">
-        <button class="nav-item" id="btn-logout"><span class="icon">🚪</span> Cerrar sesión</button>
+        <div class="sidebar-user">
+          <div class="sidebar-user-name" id="admin-name">—</div>
+          <div class="sidebar-user-role">Administrador</div>
+        </div>
+        <button class="nav-item" id="btn-logout">
+          <span class="nav-icon"><svg><use href="#ic-logout"/></svg></span>
+          Cerrar sesión
+        </button>
       </div>
     </aside>
 
-    <!-- Main -->
+    <!-- Main content -->
     <main class="main">
       <div class="topbar">
-        <h2>Dashboard</h2>
+        <div class="topbar-left">
+          <div class="topbar-breadcrumb">PRELO / Admin</div>
+          <div class="topbar-title" id="page-title">Dashboard</div>
+        </div>
         <div class="topbar-right">
-          <span class="admin-badge">⚡ Admin: <span id="admin-name">—</span></span>
+          <button class="theme-toggle" id="btn-theme" title="Cambiar tema">
+            <svg class="icon-moon"><use href="#ic-moon"/></svg>
+            <svg class="icon-sun"><use href="#ic-sun"/></svg>
+          </button>
         </div>
       </div>
 
@@ -69,12 +137,12 @@
           <div class="stats-grid">
             <div class="stat-card">
               <div class="stat-label">Estudiantes</div>
-              <div class="stat-value" id="stat-students">—</div>
+              <div class="stat-value teal" id="stat-students">—</div>
               <div class="stat-sub">usuarios registrados</div>
             </div>
             <div class="stat-card">
               <div class="stat-label">Pedidos hoy</div>
-              <div class="stat-value amber" id="stat-today">—</div>
+              <div class="stat-value" id="stat-today">—</div>
               <div class="stat-sub">desde las 00:00</div>
             </div>
             <div class="stat-card">
@@ -83,8 +151,8 @@
               <div class="stat-sub">histórico</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">Ingresos totales</div>
-              <div class="stat-value amber" id="stat-revenue">—</div>
+              <div class="stat-label">Ingresos</div>
+              <div class="stat-value teal" id="stat-revenue">—</div>
               <div class="stat-sub">pedidos completados</div>
             </div>
             <div class="stat-card">
@@ -95,41 +163,128 @@
           </div>
 
           <div class="section-header">
-            <h3>Pedidos recientes</h3>
+            <div class="section-title">Pedidos recientes</div>
           </div>
           <div class="table-wrap">
             <table id="dash-orders-table">
-              <thead><tr><th>ID</th><th>Cliente</th><th>Comercio</th><th>Estado</th><th>Total</th><th>Fecha</th></tr></thead>
-              <tbody><tr class="empty-row"><td colspan="6">Cargando…</td></tr></tbody>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Cliente</th><th>Comercio</th>
+                  <th>Estado</th><th>Total</th><th>Fecha</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="empty-row"><td colspan="6">Cargando...</td></tr>
+              </tbody>
             </table>
           </div>
         </div>
 
         <!-- Users -->
         <div class="page" id="page-users">
-          <div class="loading"><div class="spinner"></div><br>Cargando…</div>
+          <div class="loading"><div class="spinner"></div>Cargando...</div>
         </div>
 
         <!-- Commerces -->
         <div class="page" id="page-commerces">
-          <div class="loading"><div class="spinner"></div><br>Cargando…</div>
+          <div class="loading"><div class="spinner"></div>Cargando...</div>
         </div>
 
         <!-- Orders -->
         <div class="page" id="page-orders">
-          <div class="loading"><div class="spinner"></div><br>Cargando…</div>
+          <div class="loading"><div class="spinner"></div>Cargando...</div>
         </div>
 
         <!-- Coupons -->
         <div class="page" id="page-coupons">
-          <div class="loading"><div class="spinner"></div><br>Cargando…</div>
+          <div class="loading"><div class="spinner"></div>Cargando...</div>
         </div>
 
-      </div><!-- /content -->
+      </div>
     </main>
+  </div>
+</div>
 
-  </div><!-- /shell -->
-</div><!-- /app -->
+<!-- ─── Modal: Nuevo usuario ─────────────────────────────────────────────── -->
+<div class="modal-backdrop" id="modal-user">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nuevo usuario</div>
+      <button class="modal-close" data-close="modal-user">&times;</button>
+    </div>
+    <div class="modal-error" id="modal-user-error"></div>
+    <form id="form-user" autocomplete="off">
+      <div class="modal-section-label">Datos personales</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nombre completo</label>
+          <input class="form-input" name="name" placeholder="Juan Pérez" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cédula (opcional)</label>
+          <input class="form-input" name="cedula" placeholder="001-000000-0000A">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Correo electrónico</label>
+        <input class="form-input" name="email" type="email" placeholder="estudiante@uam.edu.ni" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contraseña</label>
+        <input class="form-input" name="password" type="password" placeholder="Mínimo 6 caracteres" required minlength="6">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" data-close="modal-user">Cancelar</button>
+        <button type="submit" class="btn-submit" id="btn-user-submit">Crear usuario</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ─── Modal: Nuevo comercio ────────────────────────────────────────────── -->
+<div class="modal-backdrop" id="modal-commerce">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nuevo comercio</div>
+      <button class="modal-close" data-close="modal-commerce">&times;</button>
+    </div>
+    <div class="modal-error" id="modal-commerce-error"></div>
+    <form id="form-commerce" autocomplete="off">
+      <div class="modal-section-label">Datos del comercio</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nombre</label>
+          <input class="form-input" name="name" placeholder="Ej. Green Bowl" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Categoria</label>
+          <input class="form-input" name="category" placeholder="Ej. Saludable">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descripcion</label>
+        <input class="form-input" name="description" placeholder="Breve descripcion del comercio">
+      </div>
+      <div class="modal-section-label">Cuenta del encargado</div>
+      <div class="form-group">
+        <label class="form-label">Nombre del encargado</label>
+        <input class="form-input" name="vendorName" placeholder="Nombre completo" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Correo del encargado</label>
+        <input class="form-input" name="vendorEmail" type="email" placeholder="encargado@comercio.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contraseña del encargado</label>
+        <input class="form-input" name="vendorPassword" type="password" placeholder="Mínimo 6 caracteres" required minlength="6">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" data-close="modal-commerce">Cancelar</button>
+        <button type="submit" class="btn-submit" id="btn-commerce-submit">Crear comercio</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <div id="toast"></div>
 <script type="module" src="js/app.js"></script>
