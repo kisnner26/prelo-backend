@@ -265,10 +265,16 @@ async function loadUsers() {
                   : '<span class="badge badge-green">Activo</span>'}</td>
                 <td style="color:var(--ink3)">${fmt(u.created_at)}</td>
                 <td>${u.role !== 'admin' ? `
-                  <button class="btn-sm ${u.is_suspended ? 'btn-success' : 'btn-danger'}"
-                    onclick="toggleSuspend('${u.id}',${u.is_suspended})">
-                    ${u.is_suspended ? 'Activar' : 'Suspender'}
-                  </button>` : '—'}
+                  <div style="display:flex;gap:8px;align-items:center">
+                    <button class="btn-sm ${u.is_suspended ? 'btn-success' : 'btn-danger'}"
+                      onclick="toggleSuspend('${u.id}',${u.is_suspended})">
+                      ${u.is_suspended ? 'Activar' : 'Suspender'}
+                    </button>
+                    <button class="btn-sm btn-danger"
+                      onclick="deleteUser('${u.id}','${u.email.replace(/'/g, "\\'")}')">
+                      Eliminar
+                    </button>
+                  </div>` : '—'}
                 </td>
               </tr>`).join('') || `<tr class="empty-row"><td colspan="8">Sin usuarios</td></tr>`}
           </tbody>
@@ -284,6 +290,15 @@ window.toggleSuspend = async (id, suspended) => {
   try {
     const u = await api.suspendUser(id);
     showToast(`${u.name}: ${u.is_suspended ? 'suspendido' : 'activado'}`, 'ok');
+    loadUsers();
+  } catch (err) { showToast(err.message, 'err'); }
+};
+
+window.deleteUser = async (id, email) => {
+  if (!confirm(`¿Eliminar definitivamente la cuenta ${email}?`)) return;
+  try {
+    await api.deleteUser(id);
+    showToast(`Cuenta eliminada: ${email}`, 'ok');
     loadUsers();
   } catch (err) { showToast(err.message, 'err'); }
 };
