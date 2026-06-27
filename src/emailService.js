@@ -93,33 +93,36 @@ function welcomeHTML({ name, email, password }) {
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <title>Bienvenido a PRELO</title>
 </head>
-<body style="margin:0;padding:0;background:#09090F;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#09090F;padding:32px 16px;">
+<body style="margin:0;padding:0;background:#EAF4F7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#102A34;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#EAF4F7;padding:28px 14px;">
     <tr><td align="center">
-      <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#111118;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,0.07);">
+      <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;border-radius:28px;overflow:hidden;border:1px solid #D8E9EE;box-shadow:0 18px 48px rgba(38,94,115,0.18);">
 
         <!-- ── Header ── -->
         <tr>
-          <td style="background:linear-gradient(150deg,#0F0F1E 0%,#13132B 100%);padding:48px 40px 36px;text-align:center;border-bottom:1px solid rgba(245,158,11,0.15);">
-            <table cellpadding="0" cellspacing="0" style="margin:0 auto 20px;">
+          <td style="background:#265E73;padding:38px 34px 34px;text-align:left;">
+            <table width="100%" cellpadding="0" cellspacing="0">
               <tr>
-                <td style="background:#F59E0B;border-radius:18px;width:56px;height:56px;text-align:center;vertical-align:middle;">
-                  <span style="font-size:26px;line-height:56px;">🍔</span>
+                <td style="vertical-align:middle;width:68px;">
+                  <div style="background:#4A9AB5;border-radius:20px;width:58px;height:58px;text-align:center;line-height:58px;color:#FFFFFF;font-size:34px;font-weight:900;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.28);">P</div>
+                </td>
+                <td style="vertical-align:middle;">
+                  <div style="font-size:34px;font-weight:950;color:#FFFFFF;letter-spacing:-1px;line-height:1;">PRELO</div>
+                  <div style="font-size:11px;color:#B9E5EF;letter-spacing:2.4px;text-transform:uppercase;margin-top:8px;font-weight:800;">Campus UAM · pedidos sin fila</div>
                 </td>
               </tr>
             </table>
-            <div style="font-size:32px;font-weight:900;color:#F59E0B;letter-spacing:-1px;line-height:1;">PRELO</div>
-            <div style="font-size:11px;color:rgba(255,255,255,0.35);letter-spacing:3px;text-transform:uppercase;margin-top:8px;">Campus UAM · Sin filas</div>
           </td>
         </tr>
 
         <!-- ── Hero message ── -->
         <tr>
-          <td style="padding:44px 40px 28px;text-align:center;">
-            <div style="font-size:28px;font-weight:900;color:#FFFFFF;line-height:1.2;margin-bottom:14px;">
+          <td style="padding:42px 38px 22px;text-align:left;">
+            <div style="display:inline-block;background:#E6F5F8;color:#357991;border:1px solid #C9E7EF;border-radius:999px;padding:8px 12px;font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px;">Cuenta activada</div>
+            <div style="font-size:31px;font-weight:950;color:#102A34;line-height:1.15;margin-bottom:12px;letter-spacing:-0.8px;">
               ¡Bienvenido,&nbsp;${safeName}!
             </div>
-            <div style="font-size:15px;color:rgba(255,255,255,0.55);line-height:1.7;">
+            <div style="font-size:15px;color:#5C6B73;line-height:1.75;">
               Tu cuenta estudiantil está activa. Ya puedes explorar los comercios del campus&nbsp;UAM y hacer pedidos sin esperar en fila.
             </div>
           </td>
@@ -127,45 +130,62 @@ function welcomeHTML({ name, email, password }) {
 
         <!-- ── Divider ── -->
         <tr>
-          <td style="padding:0 40px;">
-            <div style="height:1px;background:linear-gradient(90deg,transparent,rgba(245,158,11,0.35),transparent);"></div>
+          <td style="padding:0 38px;">
+            <div style="height:1px;background:#DCECEF;"></div>
           </td>
         </tr>
 
         <!-- ── Features ── -->
         <tr>
-          <td style="padding:28px 40px 8px;">
-            <div style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.3);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:20px;">Lo que puedes hacer</div>
+          <td style="padding:30px 38px 6px;">
+            <div style="font-size:11px;font-weight:900;color:#7E939B;letter-spacing:2.4px;text-transform:uppercase;margin-bottom:18px;">Tu campus en PRELO</div>
 
-            ${featureRow('⚡', '#F59E0B', 'rgba(245,158,11,0.12)', 'Pedidos express', 'Ordena desde la app y recoge cuando esté listo. Sin cola, sin esperas.')}
-            ${featureRow('🏪', '#10B981', 'rgba(16,185,129,0.12)', '6 comercios en campus', 'Subway, Starbucks, Green Bowl, Pizza Studio, Tacos El Inge y The Campus Grill.')}
-            ${featureRow('🎫', '#6366F1', 'rgba(99,102,241,0.12)', 'Cupones y descuentos', 'Accede a promociones semanales directamente desde la sección de cupones.')}
-            ${featureRow('⭐', '#F59E0B', 'rgba(245,158,11,0.12)', 'PRELO Plus disponible', 'Activa tu membresía Plus para cola prioritaria, soporte express y acceso anticipado al menú.')}
+            ${featureRow('01', 'Pedidos express', 'Ordena desde la app y recoge cuando esté listo. Sin cola, sin esperas.')}
+            ${featureRow('02', 'Comercios del campus', 'Subway, Starbucks, Green Bowl, Pizza Studio, Tacos El Inge y The Campus Grill.')}
+            ${featureRow('03', 'Cupones y beneficios', 'Accede a promociones semanales directamente desde la sección de cupones.')}
+            ${featureRow('04', 'PRELO Plus', 'Cola prioritaria, soporte express y acceso anticipado al menú cuando actives tu membresía.')}
           </td>
         </tr>
 
         <!-- ── Divider ── -->
         <tr>
-          <td style="padding:28px 40px 0;">
-            <div style="height:1px;background:rgba(255,255,255,0.06);"></div>
+          <td style="padding:26px 38px 0;">
+            <div style="height:1px;background:#DCECEF;"></div>
           </td>
         </tr>
 
         <!-- ── Credentials ── -->
         <tr>
-          <td style="padding:24px 40px;text-align:center;">
-            <table width="100%" cellpadding="0" cellspacing="0" style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.18);border-radius:16px;padding:0;">
+          <td style="padding:26px 38px 10px;text-align:center;">
+            <table width="100%" cellpadding="0" cellspacing="0" style="background:#F3FAFC;border:1px solid #BFE2EA;border-radius:22px;padding:0;overflow:hidden;">
               <tr>
-                <td style="padding:20px 24px;text-align:left;">
-                  <div style="font-size:11px;font-weight:800;color:rgba(245,158,11,0.72);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:14px;">Tus credenciales de acceso</div>
-                  <div style="font-size:12px;color:rgba(255,255,255,0.42);margin-bottom:5px;">Usuario</div>
-                  <div style="font-size:16px;font-weight:900;color:#FFFFFF;word-break:break-word;margin-bottom:16px;">${safeEmail}</div>
-                  <div style="font-size:12px;color:rgba(255,255,255,0.42);margin-bottom:5px;">Contraseña</div>
-                  <div style="font-size:16px;font-weight:900;color:#F59E0B;word-break:break-word;">${safePassword}</div>
+                <td style="background:#357991;padding:15px 22px;text-align:left;">
+                  <div style="font-size:12px;font-weight:950;color:#FFFFFF;letter-spacing:2px;text-transform:uppercase;">Credenciales de acceso</div>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:22px;text-align:left;">
+                  <table width="100%" cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td style="padding:0 0 16px;">
+                        <div style="font-size:12px;color:#6F838B;font-weight:700;margin-bottom:6px;">Usuario</div>
+                        <div style="font-size:18px;font-weight:950;color:#265E73;word-break:break-word;line-height:1.35;">${safeEmail}</div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="height:1px;background:#D8E9EE;"></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:16px 0 0;">
+                        <div style="font-size:12px;color:#6F838B;font-weight:700;margin-bottom:6px;">Contraseña temporal</div>
+                        <div style="display:inline-block;background:#FFFFFF;border:1px solid #BFE2EA;border-radius:14px;padding:11px 14px;font-size:20px;font-weight:950;color:#102A34;letter-spacing:0.8px;word-break:break-word;">${safePassword}</div>
+                      </td>
+                    </tr>
+                  </table>
                 </td>
               </tr>
             </table>
-            <div style="font-size:12px;color:rgba(255,255,255,0.35);line-height:1.6;margin-top:14px;">
+            <div style="font-size:12px;color:#7B8E95;line-height:1.7;margin-top:16px;">
               Guarda estas credenciales en un lugar seguro. Si cambias tu contraseña en la app, usa la nueva para iniciar sesión.
             </div>
           </td>
@@ -173,8 +193,8 @@ function welcomeHTML({ name, email, password }) {
 
         <!-- ── Footer ── -->
         <tr>
-          <td style="background:#0C0C16;border-top:1px solid rgba(255,255,255,0.05);padding:28px 40px;text-align:center;">
-            <div style="font-size:11px;color:rgba(255,255,255,0.2);line-height:2;">
+          <td style="background:#F7FBFC;border-top:1px solid #DCECEF;padding:26px 38px;text-align:center;">
+            <div style="font-size:11px;color:#8AA0A8;line-height:2;">
               PRELO · Universidad Americana (UAM) · Managua, Nicaragua<br>
               Este correo fue generado al crear tu cuenta. No necesitas responderlo.<br>
               © 2026 PRELO. Todos los derechos reservados.
@@ -189,16 +209,16 @@ function welcomeHTML({ name, email, password }) {
 </html>`;
 }
 
-function featureRow(emoji, iconColor, bgColor, title, text) {
+function featureRow(number, title, text) {
   return `
-    <table cellpadding="0" cellspacing="0" style="width:100%;margin-bottom:14px;">
+    <table cellpadding="0" cellspacing="0" style="width:100%;margin-bottom:12px;background:#FFFFFF;border:1px solid #E0EEF2;border-radius:18px;">
       <tr>
-        <td style="width:44px;vertical-align:top;padding-right:14px;">
-          <div style="width:44px;height:44px;border-radius:14px;background:${bgColor};text-align:center;line-height:44px;font-size:20px;">${emoji}</div>
+        <td style="width:52px;vertical-align:middle;padding:14px 0 14px 14px;">
+          <div style="width:42px;height:42px;border-radius:14px;background:#E6F5F8;color:#357991;text-align:center;line-height:42px;font-size:13px;font-weight:950;letter-spacing:0.4px;border:1px solid #C9E7EF;">${number}</div>
         </td>
-        <td style="vertical-align:middle;">
-          <div style="font-size:14px;font-weight:800;color:#FFFFFF;margin-bottom:3px;">${title}</div>
-          <div style="font-size:12px;color:rgba(255,255,255,0.45);line-height:1.5;">${text}</div>
+        <td style="vertical-align:middle;padding:14px 16px 14px 10px;">
+          <div style="font-size:15px;font-weight:950;color:#102A34;margin-bottom:4px;line-height:1.25;">${title}</div>
+          <div style="font-size:12px;color:#6A7C84;line-height:1.55;">${text}</div>
         </td>
       </tr>
     </table>`;
