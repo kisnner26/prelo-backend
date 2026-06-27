@@ -47,11 +47,36 @@ function resendConfig() {
   return { apiKey, from };
 }
 
+function cleanSecret(value) {
+  return String(value || '')
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/[,\s.]+$/g, '');
+}
+
+function cleanToken(value) {
+  const raw = cleanSecret(value).replace(/\s+/g, '');
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+function describeGmailConfig(config) {
+  return [
+    `clientId=${config.clientId ? `${config.clientId.slice(0, 12)}...` : 'missing'}`,
+    `secret=${config.clientSecret ? 'set' : 'missing'}`,
+    `refresh=${config.refreshToken ? `${config.refreshToken.slice(0, 5)}...` : 'missing'}`,
+    `user=${config.user || 'missing'}`,
+  ].join(' ');
+}
+
 function gmailConfig() {
-  const clientId = (process.env.GMAIL_CLIENT_ID || '').trim();
-  const clientSecret = (process.env.GMAIL_CLIENT_SECRET || '').trim();
-  const refreshToken = (process.env.GMAIL_REFRESH_TOKEN || '').replace(/\s+/g, '');
-  const user = (process.env.GMAIL_USER || process.env.SMTP_USER || '').trim();
+  const clientId = cleanSecret(process.env.GMAIL_CLIENT_ID);
+  const clientSecret = cleanSecret(process.env.GMAIL_CLIENT_SECRET);
+  const refreshToken = cleanToken(process.env.GMAIL_REFRESH_TOKEN);
+  const user = cleanSecret(process.env.GMAIL_USER || process.env.SMTP_USER);
   const from = (process.env.EMAIL_FROM || `PRELO <${user}>`).trim();
   return { clientId, clientSecret, refreshToken, user, from };
 }
@@ -264,7 +289,8 @@ async function getGmailAccessToken({ clientId, clientSecret, refreshToken }) {
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.access_token) {
-    throw new Error(data.error_description || data.error || `OAuth HTTP ${response.status}`);
+    const reason = data.error_description || data.error || `OAuth HTTP ${response.status}`;
+    throw new Error(`OAuth token failed: ${reason}`);
   }
   return data.access_token;
 }
@@ -295,7 +321,7 @@ async function sendWithGmailAPI({ to, subject, text, html }) {
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(data.error?.message || `Gmail API HTTP ${response.status}`);
+    throw new Error(`Gmail send failed: ${data.error?.message || `HTTP ${response.status}`}`);
   }
   console.log(`[Email] Bienvenida enviada por Gmail API → ${to}`);
   return true;
@@ -310,7 +336,7 @@ async function sendWelcomeEmail({ name, email, password }) {
     const sentWithGmail = await sendWithGmailAPI({ to: email, subject, text, html });
     if (sentWithGmail) return;
   } catch (err) {
-    console.error('[Email] Gmail API error:', err.message);
+    console.error('[Email] Gmail API error:', err.message, `(${describeGmailConfig(gmailConfig())})`);
     return;
   }
 
