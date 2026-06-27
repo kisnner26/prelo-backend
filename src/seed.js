@@ -7,7 +7,7 @@ require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
 const bcrypt = require('bcryptjs');
 const pool   = require('./db');
 
-async function seed() {
+async function seed({ endPool = true } = {}) {
   console.log('🌱 Iniciando seed PRELO...\n');
 
   // ── Commerces ──────────────────────────────────────────────────────────────
@@ -162,7 +162,11 @@ async function seed() {
   console.log(`✅ ${coupons.length} cupones insertados`);
 
   console.log('\n🎉 Seed completado. Base de datos PRELO lista.\n');
-  await pool.end();
+  if (endPool) await pool.end();
 }
 
-seed().catch(err => { console.error('❌ Error en seed:', err.message); process.exit(1); });
+if (require.main === module) {
+  seed().catch(err => { console.error('❌ Error en seed:', err.message); process.exit(1); });
+}
+
+module.exports = seed;

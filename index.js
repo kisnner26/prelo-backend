@@ -12,6 +12,7 @@ const notificationRoutes  = require('./src/routes/notifications');
 const userRoutes          = require('./src/routes/users');
 const uploadRoutes        = require('./src/routes/upload');
 const adminRoutes         = require('./src/routes/admin');
+const initDb              = require('./src/initDb');
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
@@ -43,4 +44,14 @@ app.use((err, _req, res, _next) => {
   res.status(err.status || 500).json({ error: err.message || 'Error interno del servidor' });
 });
 
-app.listen(PORT, () => console.log(`PRELO API → http://localhost:${PORT}/api/health`));
+async function start() {
+  try {
+    await initDb();
+    app.listen(PORT, () => console.log(`PRELO API → http://localhost:${PORT}/api/health`));
+  } catch (err) {
+    console.error('[Startup] Error inicializando PRELO:', err);
+    process.exit(1);
+  }
+}
+
+start();
