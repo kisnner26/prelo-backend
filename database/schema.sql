@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
     role              VARCHAR(20)  NOT NULL DEFAULT 'student'
                           CHECK (role IN ('student', 'vendor', 'admin')),
     cedula_number     VARCHAR(25),
+    biometric_verified BOOLEAN     NOT NULL DEFAULT FALSE,
     is_plus_member    BOOLEAN      NOT NULL DEFAULT FALSE,
     photo_url         VARCHAR(500),
     strikes           INTEGER      NOT NULL DEFAULT 0,

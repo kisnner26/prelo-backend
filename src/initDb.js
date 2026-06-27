@@ -19,6 +19,13 @@ async function usersCount() {
   return rows[0]?.count ?? 0;
 }
 
+async function ensureMigrations() {
+  await pool.query(`
+    ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS biometric_verified BOOLEAN NOT NULL DEFAULT FALSE
+  `);
+}
+
 async function initDb() {
   const hasUsersTable = await tableExists('users');
 
@@ -28,6 +35,8 @@ async function initDb() {
     await pool.query(schema);
     console.log('[DB] Schema inicializado');
   }
+
+  await ensureMigrations();
 
   const count = await usersCount();
   if (count === 0) {

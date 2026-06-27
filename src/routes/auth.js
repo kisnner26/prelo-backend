@@ -9,7 +9,7 @@ const router = express.Router();
 // ─── POST /api/auth/register ───────────────────────────────────────────────────
 router.post('/register', async (req, res, next) => {
   try {
-    const { name, email, password, cedula } = req.body;
+    const { name, email, password, cedula, biometricVerified } = req.body;
     if (!name || !email || !password) {
       return res.status(400).json({ error: 'Nombre, email y contraseña son requeridos' });
     }
@@ -19,9 +19,9 @@ router.post('/register', async (req, res, next) => {
 
     const hash = await bcrypt.hash(password.trim(), 10);
     const { rows } = await pool.query(
-      `INSERT INTO users (name, email, password_hash, role, cedula_number)
-       VALUES ($1, $2, $3, 'student', $4) RETURNING *`,
-      [name.trim(), clean, hash, cedula?.trim() || null]
+      `INSERT INTO users (name, email, password_hash, role, cedula_number, biometric_verified)
+       VALUES ($1, $2, $3, 'student', $4, $5) RETURNING *`,
+      [name.trim(), clean, hash, cedula?.trim() || null, biometricVerified === true]
     );
     const user  = rows[0];
     const token = signToken(user.id);
@@ -68,6 +68,7 @@ function sanitizeUser(u) {
     strikes:          u.strikes,
     isSuspended:      u.is_suspended,
     cedulaNumber:     u.cedula_number,
+    biometricVerified: u.biometric_verified,
     isPlusMember:     u.is_plus_member,
     vendorCommerceId: u.vendor_commerce_id,
   };
