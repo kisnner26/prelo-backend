@@ -1,0 +1,33 @@
+# Render Blueprint — deploys the PRELO API + a managed Postgres over HTTPS,
+# reachable from any network. In Render: New → Blueprint → connect this repo.
+# After the first deploy, run the seed once from the service Shell: `npm run seed`.
+services:
+  - type: web
+    name: prelo-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: prelo-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true        # Render generates a strong secret
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: NODE_ENV
+        value: production
+      # SMTP secrets are not synced — set them in the Render dashboard.
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+
+databases:
+  - name: prelo-db
+    plan: free

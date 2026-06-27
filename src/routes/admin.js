@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt   = require('bcryptjs');
 const pool     = require('../db');
 const { requireAuth } = require('../middleware/auth');
+const { sendWelcomeEmail } = require('../emailService');
 
 const router = express.Router();
 
@@ -118,6 +119,7 @@ router.post('/users', requireAuth, requireAdmin, async (req, res, next) => {
        RETURNING id, name, email, role, created_at`,
       [name.trim(), clean, hash, cedula?.trim() || null]
     );
+    sendWelcomeEmail({ name: rows[0].name, email: rows[0].email, password: password.trim() }).catch(() => {});
     res.status(201).json(rows[0]);
   } catch (err) { next(err); }
 });
@@ -164,6 +166,7 @@ router.post('/commerces', requireAuth, requireAdmin, async (req, res, next) => {
     );
 
     await client.query('COMMIT');
+    sendWelcomeEmail({ name: vendor.name, email: vendor.email, password: vendorPassword.trim() }).catch(() => {});
     res.status(201).json({ commerce, vendor });
   } catch (err) {
     await client.query('ROLLBACK');
@@ -188,6 +191,7 @@ router.post('/create-admin', async (req, res, next) => {
        RETURNING id, name, email, role`,
       [name, email.toLowerCase(), hash]
     );
+    sendWelcomeEmail({ name: rows[0].name, email: rows[0].email, password: password.trim() }).catch(() => {});
     res.json(rows[0]);
   } catch (err) { next(err); }
 });

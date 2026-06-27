@@ -13,7 +13,11 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-function welcomeHTML({ name, email }) {
+function welcomeHTML({ name, email, password }) {
+  const safeName = escapeHTML(name);
+  const safeEmail = escapeHTML(email);
+  const safePassword = escapeHTML(password);
+
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -45,7 +49,7 @@ function welcomeHTML({ name, email }) {
         <tr>
           <td style="padding:44px 40px 28px;text-align:center;">
             <div style="font-size:28px;font-weight:900;color:#FFFFFF;line-height:1.2;margin-bottom:14px;">
-              ¡Bienvenido,&nbsp;${escapeHTML(name)}!
+              ¡Bienvenido,&nbsp;${safeName}!
             </div>
             <div style="font-size:15px;color:rgba(255,255,255,0.55);line-height:1.7;">
               Tu cuenta estudiantil está activa. Ya puedes explorar los comercios del campus&nbsp;UAM y hacer pedidos sin esperar en fila.
@@ -79,12 +83,22 @@ function welcomeHTML({ name, email }) {
           </td>
         </tr>
 
-        <!-- ── Email info ── -->
+        <!-- ── Credentials ── -->
         <tr>
           <td style="padding:24px 40px;text-align:center;">
-            <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.18);border-radius:16px;padding:18px 24px;">
-              <div style="font-size:11px;font-weight:700;color:rgba(245,158,11,0.6);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;">Tu cuenta</div>
-              <div style="font-size:15px;font-weight:800;color:#F59E0B;">${escapeHTML(email)}</div>
+            <table width="100%" cellpadding="0" cellspacing="0" style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.18);border-radius:16px;padding:0;">
+              <tr>
+                <td style="padding:20px 24px;text-align:left;">
+                  <div style="font-size:11px;font-weight:800;color:rgba(245,158,11,0.72);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:14px;">Tus credenciales de acceso</div>
+                  <div style="font-size:12px;color:rgba(255,255,255,0.42);margin-bottom:5px;">Usuario</div>
+                  <div style="font-size:16px;font-weight:900;color:#FFFFFF;word-break:break-word;margin-bottom:16px;">${safeEmail}</div>
+                  <div style="font-size:12px;color:rgba(255,255,255,0.42);margin-bottom:5px;">Contraseña</div>
+                  <div style="font-size:16px;font-weight:900;color:#F59E0B;word-break:break-word;">${safePassword}</div>
+                </td>
+              </tr>
+            </table>
+            <div style="font-size:12px;color:rgba(255,255,255,0.35);line-height:1.6;margin-top:14px;">
+              Guarda estas credenciales en un lugar seguro. Si cambias tu contraseña en la app, usa la nueva para iniciar sesión.
             </div>
           </td>
         </tr>
@@ -126,7 +140,21 @@ function escapeHTML(str) {
   return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-async function sendWelcomeEmail({ name, email }) {
+function welcomeText({ name, email, password }) {
+  return [
+    `Bienvenido a PRELO, ${name}.`,
+    '',
+    'Tu cuenta estudiantil esta activa.',
+    '',
+    'Credenciales de acceso:',
+    `Usuario: ${email}`,
+    `Contrasena: ${password}`,
+    '',
+    'PRELO - Campus UAM sin filas',
+  ].join('\n');
+}
+
+async function sendWelcomeEmail({ name, email, password }) {
   if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
     console.warn('[Email] SMTP_USER/SMTP_PASS no configurados — email omitido');
     return;
@@ -136,7 +164,8 @@ async function sendWelcomeEmail({ name, email }) {
       from: process.env.SMTP_FROM || `PRELO 🍔 <${process.env.SMTP_USER}>`,
       to:   email,
       subject: `¡Bienvenido a PRELO, ${name}!`,
-      html: welcomeHTML({ name, email }),
+      text: welcomeText({ name, email, password }),
+      html: welcomeHTML({ name, email, password }),
     });
     console.log(`[Email] Bienvenida enviada → ${email}`);
   } catch (err) {

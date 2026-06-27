@@ -26,7 +26,7 @@ router.post('/register', async (req, res, next) => {
     const user  = rows[0];
     const token = signToken(user.id);
     // Send branded welcome email (non-blocking)
-    sendWelcomeEmail({ name: user.name, email: user.email }).catch(() => {});
+    sendWelcomeEmail({ name: user.name, email: user.email, password: password.trim() }).catch(() => {});
     res.status(201).json({ token, user: sanitizeUser(user) });
   } catch (err) { next(err); }
 });
