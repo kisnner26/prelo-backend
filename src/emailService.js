@@ -4,6 +4,10 @@ const dns = require('dns');
 dns.setDefaultResultOrder('ipv4first');
 
 // Configure in .env:
+//   RESEND_API_KEY=re_...
+//   EMAIL_FROM="PRELO <onboarding@resend.dev>"
+//
+// Optional Gmail SMTP fallback:
 //   SMTP_USER=kisnnerobando50@gmail.com
 //   SMTP_PASS=your_gmail_app_password   (Google → Account → Security → App passwords)
 //   SMTP_FROM="PRELO 🍔 <kisnnerobando50@gmail.com>"
@@ -28,6 +32,12 @@ function createTransporter() {
     auth: { user, pass },
     tls: { servername: 'smtp.gmail.com' },
   });
+}
+
+function resendConfig() {
+  const apiKey = (process.env.RESEND_API_KEY || '').trim();
+  const from = (process.env.EMAIL_FROM || process.env.SMTP_FROM || 'PRELO <onboarding@resend.dev>').trim();
+  return { apiKey, from };
 }
 
 function welcomeHTML({ name, email, password }) {
@@ -172,9 +182,43 @@ function welcomeText({ name, email, password }) {
 }
 
 async function sendWelcomeEmail({ name, email, password }) {
+  const subject = `¡Bienvenido a PRELO, ${name}!`;
+  const text = welcomeText({ name, email, password });
+  const html = welcomeHTML({ name, email, password });
+  const resend = resendConfig();
+
+  if (resend.apiKey) {
+    try {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resend.apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: resend.from,
+          to: email,
+          subject,
+          text,
+          html,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.message || data.error || `Resend HTTP ${response.status}`);
+      }
+      console.log(`[Email] Bienvenida enviada por Resend → ${email}`);
+      return;
+    } catch (err) {
+      console.error('[Email] Resend error:', err.message);
+      return;
+    }
+  }
+
   const { user, pass, from } = smtpConfig();
   if (!user || !pass) {
-    console.warn('[Email] SMTP_USER/SMTP_PASS no configurados — email omitido');
+    console.warn('[Email] RESEND_API_KEY no configurado y SMTP_USER/SMTP_PASS no configurados — email omitido');
     return;
   }
   try {
@@ -182,9 +226,9 @@ async function sendWelcomeEmail({ name, email, password }) {
     await transporter.sendMail({
       from,
       to:   email,
-      subject: `¡Bienvenido a PRELO, ${name}!`,
-      text: welcomeText({ name, email, password }),
-      html: welcomeHTML({ name, email, password }),
+      subject,
+      text,
+      html,
     });
     console.log(`[Email] Bienvenida enviada → ${email} desde ${user}`);
   } catch (err) {
