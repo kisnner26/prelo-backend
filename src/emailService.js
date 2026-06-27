@@ -5,13 +5,20 @@ const nodemailer = require('nodemailer');
 //   SMTP_PASS=your_gmail_app_password   (Google → Account → Security → App passwords)
 //   SMTP_FROM="PRELO 🍔 <kisnnerobando50@gmail.com>"
 
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-});
+function smtpConfig() {
+  const user = (process.env.SMTP_USER || '').trim();
+  const pass = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
+  const from = (process.env.SMTP_FROM || `PRELO <${user}>`).trim();
+  return { user, pass, from };
+}
+
+function createTransporter() {
+  const { user, pass } = smtpConfig();
+  return nodemailer.createTransport({
+    service: 'gmail',
+    auth: { user, pass },
+  });
+}
 
 function welcomeHTML({ name, email, password }) {
   const safeName = escapeHTML(name);
@@ -155,21 +162,23 @@ function welcomeText({ name, email, password }) {
 }
 
 async function sendWelcomeEmail({ name, email, password }) {
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+  const { user, pass, from } = smtpConfig();
+  if (!user || !pass) {
     console.warn('[Email] SMTP_USER/SMTP_PASS no configurados — email omitido');
     return;
   }
   try {
+    const transporter = createTransporter();
     await transporter.sendMail({
-      from: process.env.SMTP_FROM || `PRELO 🍔 <${process.env.SMTP_USER}>`,
+      from,
       to:   email,
       subject: `¡Bienvenido a PRELO, ${name}!`,
       text: welcomeText({ name, email, password }),
       html: welcomeHTML({ name, email, password }),
     });
-    console.log(`[Email] Bienvenida enviada → ${email}`);
+    console.log(`[Email] Bienvenida enviada → ${email} desde ${user}`);
   } catch (err) {
-    console.error('[Email] Error al enviar:', err.message);
+    console.error('[Email] Error al enviar:', err.code || err.responseCode || '', err.message);
   }
 }
 
