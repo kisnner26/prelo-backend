@@ -4,6 +4,13 @@ const dns = require('dns');
 dns.setDefaultResultOrder('ipv4first');
 
 // Configure in .env:
+//   GMAIL_CLIENT_ID=...
+//   GMAIL_CLIENT_SECRET=...
+//   GMAIL_REFRESH_TOKEN=...
+//   GMAIL_USER=kisnnerobando50@gmail.com
+//   EMAIL_FROM="PRELO <kisnnerobando50@gmail.com>"
+//
+// Optional Resend fallback:
 //   RESEND_API_KEY=re_...
 //   EMAIL_FROM="PRELO <onboarding@resend.dev>"
 //
@@ -38,6 +45,15 @@ function resendConfig() {
   const apiKey = (process.env.RESEND_API_KEY || '').trim();
   const from = (process.env.EMAIL_FROM || process.env.SMTP_FROM || 'PRELO <onboarding@resend.dev>').trim();
   return { apiKey, from };
+}
+
+function gmailConfig() {
+  const clientId = (process.env.GMAIL_CLIENT_ID || '').trim();
+  const clientSecret = (process.env.GMAIL_CLIENT_SECRET || '').trim();
+  const refreshToken = (process.env.GMAIL_REFRESH_TOKEN || '').replace(/\s+/g, '');
+  const user = (process.env.GMAIL_USER || process.env.SMTP_USER || '').trim();
+  const from = (process.env.EMAIL_FROM || `PRELO <${user}>`).trim();
+  return { clientId, clientSecret, refreshToken, user, from };
 }
 
 function welcomeHTML({ name, email, password }) {
@@ -181,10 +197,123 @@ function welcomeText({ name, email, password }) {
   ].join('\n');
 }
 
+function encodeHeader(value) {
+  return `=?UTF-8?B?${Buffer.from(String(value), 'utf8').toString('base64')}?=`;
+}
+
+function sanitizeHeader(value) {
+  return String(value).replace(/[\r\n]+/g, ' ').trim();
+}
+
+function foldBase64(value) {
+  return Buffer.from(String(value), 'utf8')
+    .toString('base64')
+    .replace(/.{1,76}/g, '$&\r\n')
+    .trim();
+}
+
+function base64Url(value) {
+  return Buffer.from(value, 'utf8')
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '');
+}
+
+function buildMimeMessage({ from, to, subject, text, html }) {
+  const boundary = `prelo_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+  const safeFrom = sanitizeHeader(from);
+  const safeTo = sanitizeHeader(to);
+  const safeSubject = encodeHeader(subject);
+
+  return [
+    `From: ${safeFrom}`,
+    `To: ${safeTo}`,
+    `Subject: ${safeSubject}`,
+    'MIME-Version: 1.0',
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    '',
+    `--${boundary}`,
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    foldBase64(text),
+    '',
+    `--${boundary}`,
+    'Content-Type: text/html; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    foldBase64(html),
+    '',
+    `--${boundary}--`,
+    '',
+  ].join('\r\n');
+}
+
+async function getGmailAccessToken({ clientId, clientSecret, refreshToken }) {
+  const response = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: clientId,
+      client_secret: clientSecret,
+      refresh_token: refreshToken,
+      grant_type: 'refresh_token',
+    }),
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.access_token) {
+    throw new Error(data.error_description || data.error || `OAuth HTTP ${response.status}`);
+  }
+  return data.access_token;
+}
+
+async function sendWithGmailAPI({ to, subject, text, html }) {
+  const gmail = gmailConfig();
+  if (!gmail.clientId || !gmail.clientSecret || !gmail.refreshToken || !gmail.user) {
+    return false;
+  }
+
+  const accessToken = await getGmailAccessToken(gmail);
+  const raw = base64Url(buildMimeMessage({
+    from: gmail.from,
+    to,
+    subject,
+    text,
+    html,
+  }));
+
+  const response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ raw }),
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error?.message || `Gmail API HTTP ${response.status}`);
+  }
+  console.log(`[Email] Bienvenida enviada por Gmail API → ${to}`);
+  return true;
+}
+
 async function sendWelcomeEmail({ name, email, password }) {
   const subject = `¡Bienvenido a PRELO, ${name}!`;
   const text = welcomeText({ name, email, password });
   const html = welcomeHTML({ name, email, password });
+
+  try {
+    const sentWithGmail = await sendWithGmailAPI({ to: email, subject, text, html });
+    if (sentWithGmail) return;
+  } catch (err) {
+    console.error('[Email] Gmail API error:', err.message);
+    return;
+  }
+
   const resend = resendConfig();
 
   if (resend.apiKey) {
