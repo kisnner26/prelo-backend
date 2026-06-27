@@ -1,4 +1,7 @@
 const nodemailer = require('nodemailer');
+const dns = require('dns');
+
+dns.setDefaultResultOrder('ipv4first');
 
 // Configure in .env:
 //   SMTP_USER=kisnnerobando50@gmail.com
@@ -15,8 +18,15 @@ function smtpConfig() {
 function createTransporter() {
   const { user, pass } = smtpConfig();
   return nodemailer.createTransport({
-    service: 'gmail',
+    host: 'smtp.gmail.com',
+    port: 465,
+    secure: true,
+    family: 4,
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    socketTimeout: 30000,
     auth: { user, pass },
+    tls: { servername: 'smtp.gmail.com' },
   });
 }
 
