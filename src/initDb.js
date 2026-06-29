@@ -24,6 +24,10 @@ async function ensureMigrations() {
     ALTER TABLE users
     ADD COLUMN IF NOT EXISTS biometric_verified BOOLEAN NOT NULL DEFAULT FALSE
   `);
+  await pool.query(`
+    ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS moodle_id VARCHAR(64) UNIQUE
+  `);
 }
 
 async function initDb() {
