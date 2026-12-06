@@ -1,7 +1,14 @@
 const jwt  = require('jsonwebtoken');
 const pool = require('../db');
 
-const SECRET = process.env.JWT_SECRET || 'prelo_dev_secret_change_in_production';
+const SECRET = process.env.JWT_SECRET;
+const knownPlaceholders = [
+  'prelo_dev_secret_change_in_production',
+  'replace_with_a_strong_random_secret_at_least_64_chars',
+];
+if (!SECRET || Buffer.byteLength(SECRET.trim()) < 32 || knownPlaceholders.includes(SECRET.trim())) {
+  throw new Error('JWT_SECRET debe ser un secreto propio de al menos 32 bytes.');
+}
 
 // Middleware: verify JWT and attach req.user
 async function requireAuth(req, res, next) {
