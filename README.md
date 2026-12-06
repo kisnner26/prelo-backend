@@ -33,5 +33,7 @@ a Render/Railway/Neon/Supabase en producción).
 
 ## variables de entorno
 
-ver [`.env.example`](.env.example) para la lista completa. nunca comitear
+ver [`.env.example`](.env.example) para la lista completa. el servidor requiere
+un `JWT_SECRET` propio de al menos 32 bytes. render lo genera al aprovisionar
+el servicio; en local se puede generar con `openssl rand -hex 32`. nunca comitear
 `.env` — está en `.gitignore` por una razón.
